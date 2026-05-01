@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUET Bank Management System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, sans-serif;
+}
+
+body{
+    background:#f5f8fc;
+}
+
+.container{
+    width:420px;
+    margin:30px auto;
+    background:white;
+    border-radius:15px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,.1);
+}
+
+h1{
+    text-align:center;
+    color:#0066cc;
+    margin-bottom:10px;
+}
+
+.sub{
+    text-align:center;
+    color:gray;
+    font-size:14px;
+    margin-bottom:25px;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin-top:6px;
+    margin-bottom:15px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:14px;
+}
+
+label{
+    font-weight:bold;
+    color:#333;
+}
+
+button{
+    border:none;
+    padding:10px 16px;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    margin:5px;
+}
+
+.green{background:#00994c;}
+.blue{background:#0066cc;}
+.orange{background:#ff8c00;}
+.red{background:#dc3545;}
+.gray{background:#6c757d;}
+
+.center{
+    text-align:center;
+}
+
+.hidden{
+    display:none;
+}
+
+.card{
+    background:#0066cc;
+    color:white;
+    padding:18px;
+    border-radius:12px;
+    margin-bottom:20px;
+    text-align:center;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.footer{
+    text-align:center;
+    color:gray;
+    margin-top:20px;
+    font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="container" id="loginPage">
+    <h1>Welcome to MUET Bank</h1>
+    <div class="sub">Made by Waseem Abbas</div>
+
+    <label>Username</label>
+    <input type="text" id="loginUser">
+
+    <label>Pincode</label>
+    <input type="password" id="loginPin">
+
+    <div class="center">
+        <button class="green" onclick="login()">Sign In</button>
+        <button class="blue" onclick="showRegister()">Register</button>
+        <button class="orange" onclick="resetLogin()">Reset</button>
+    </div>
+
+    <div class="footer">© 2026 MUET Bank</div>
+</div>
+
+<!-- REGISTER PAGE -->
+<div class="container hidden" id="registerPage">
+    <h1>Create Account</h1>
+
+    <label>Name</label>
+    <input type="text" id="rname">
+
+    <label>Address</label>
+    <input type="text" id="raddress">
+
+    <label>City</label>
+   <select id="rcity">
+    <option>Karachi</option>
+    <option>Hyderabad</option>
+    <option>Sukkur</option>
+    <option>Larkana</option>
+    <option>Nawabshah</option>
+    <option>Mirpur Khas</option>
+    <option>Jacobabad</option>
+    <option>Shikarpur</option>
+    <option>Khairpur</option>
+    <option>Dadu</option>
+    <option>Thatta</option>
+    <option>Badin</option>
+    <option>Umerkot</option>
+</select>
+
+    <label>Username</label>
+    <input type="text" id="ruser">
+
+    <label>Password</label>
+    <input type="password" id="rpass">
+
+    <label>Pincode</label>
+    <input type="password" id="rpin">
+
+    <label>Initial Deposit</label>
+    <input type="number" id="rbalance">
+
+    <div class="center">
+        <button class="green" onclick="register()">Register</button>
+        <button class="orange" onclick="clearRegister()">Reset</button>
+        <button class="red" onclick="showLogin()">Back</button>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="container hidden" id="dashboardPage">
+
+    <div class="card">
+        <h2 id="welcomeText">Welcome</h2>
+        <h3 id="balanceText">Balance: Rs.0</h3>
+    </div>
+
+    <div class="grid">
+        <button class="green" onclick="deposit()">Deposit</button>
+        <button class="orange" onclick="withdraw()">Withdraw</button>
+        <button class="blue" onclick="transfer()">Transfer</button>
+        <button class="gray" onclick="details()">Details</button>
+        <button class="red" onclick="deleteAccount()">Delete</button>
+        <button class="gray" onclick="logout()">Logout</button>
+    </div>
+
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("bankUsers")) || [];
+let currentUser = null;
+
+function saveUsers(){
+    localStorage.setItem("bankUsers", JSON.stringify(users));
+}
+
+function showLogin(){
+    loginPage.classList.remove("hidden");
+    registerPage.classList.add("hidden");
+    dashboardPage.classList.add("hidden");
+}
+
+function showRegister(){
+    loginPage.classList.add("hidden");
+    registerPage.classList.remove("hidden");
+}
+
+function showDashboard(){
+    loginPage.classList.add("hidden");
+    registerPage.classList.add("hidden");
+    dashboardPage.classList.remove("hidden");
+
+    welcomeText.innerText = "Welcome, " + currentUser.username;
+    balanceText.innerText = "Balance: Rs." + currentUser.balance;
+}
+
+function resetLogin(){
+    loginUser.value="";
+    loginPin.value="";
+}
+
+function clearRegister(){
+    rname.value="";
+    raddress.value="";
+    rcity.value="";
+    ruser.value="";
+    rpass.value="";
+    rpin.value="";
+    rbalance.value="";
+}
+
+function register(){
+
+    let username = ruser.value.trim();
+
+    if(users.find(u=>u.username===username)){
+        alert("Username already exists");
+        return;
+    }
+
+    let user = {
+        name:rname.value,
+        address:raddress.value,
+        city:rcity.value,
+        username:username,
+        password:rpass.value,
+        pin:rpin.value,
+        balance:Number(rbalance.value)
+    };
+
+    users.push(user);
+    saveUsers();
+
+    alert("Account Created Successfully");
+    showLogin();
+}
+
+function login(){
+
+    let user = loginUser.value.trim();
+    let pin = loginPin.value.trim();
+
+    let found = users.find(u=>u.username===user && u.pin===pin);
+
+    if(found){
+        currentUser = found;
+        showDashboard();
+    }else{
+        alert("Invalid Username or Pincode");
+    }
+}
+
+function deposit(){
+    let amt = Number(prompt("Enter Amount"));
+    if(amt>0){
+        currentUser.balance += amt;
+        saveUsers();
+        showDashboard();
+    }
+}
+
+function withdraw(){
+    let amt = Number(prompt("Enter Amount"));
+
+    if(amt > currentUser.balance){
+        alert("Insufficient Balance");
+        return;
+    }
+
+    currentUser.balance -= amt;
+    saveUsers();
+    showDashboard();
+}
+
+function transfer(){
+
+    let receiverPin = prompt("Enter Receiver Pin");
+    let amt = Number(prompt("Enter Amount"));
+
+    let receiver = users.find(u=>u.pin===receiverPin);
+
+    if(!receiver){
+        alert("Receiver not found");
+        return;
+    }
+
+    if(amt > currentUser.balance){
+        alert("Insufficient Balance");
+        return;
+    }
+
+    currentUser.balance -= amt;
+    receiver.balance += amt;
+
+    saveUsers();
+    showDashboard();
+
+    alert("Transfer Successful");
+}
+
+function details(){
+
+    alert(
+        "Name: " + currentUser.name +
+        "\nAddress: " + currentUser.address +
+        "\nCity: " + currentUser.city +
+        "\nUsername: " + currentUser.username +
+        "\nBalance: Rs." + currentUser.balance
+    );
+}
+
+function deleteAccount(){
+
+    if(confirm("Delete account?")){
+
+        users = users.filter(u=>u.username!==currentUser.username);
+
+        saveUsers();
+
+        alert("Account Deleted");
+        logout();
+    }
+}
+
+function logout(){
+    currentUser = null;
+    showLogin();
+}
+</script>
+
+</body>
+</html>
